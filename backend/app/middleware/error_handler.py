@@ -36,7 +36,7 @@ async def base_app_exception_handler(
             "path": request.url.path,
             "method": request.method,
             "error_code": exc.error_code,
-            "message": exc.message,
+            "error_message": exc.message,
             "details": exc.details,
         }
     )

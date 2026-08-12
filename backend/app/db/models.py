@@ -12,9 +12,10 @@ from typing import Optional, List, Dict, Any
 from sqlalchemy import (
     Column, String, Integer, Boolean, DateTime, Text, 
     DECIMAL, BigInteger, ForeignKey, CheckConstraint, 
-    UniqueConstraint, Index, event, func
+    UniqueConstraint, Index, event, func, text
 )
-from sqlalchemy.dialects.postgresql import UUID, JSONB, INET, GEOGRAPHY
+from geoalchemy2 import Geography as GEOGRAPHY
+from sqlalchemy.dialects.postgresql import UUID, JSONB, INET
 from sqlalchemy.orm import (
     DeclarativeBase, Mapped, mapped_column, 
     relationship, validates
@@ -510,7 +511,7 @@ class MonitoringSite(Base, TimestampMixin, SoftDeleteMixin):
     )
     description: Mapped[Optional[str]] = mapped_column(Text)
     location: Mapped[str] = mapped_column(
-        GEOGRAPHY('POINT', 4326, srid=4326), 
+        GEOGRAPHY('POINT', srid=4326, spatial_index=False), 
         nullable=False
     )
     habitat_type: Mapped[Optional[str]] = mapped_column(String(100))
@@ -614,7 +615,7 @@ class CameraTrap(Base, TimestampMixin, SoftDeleteMixin):
     next_maintenance: Mapped[Optional[datetime]] = mapped_column(DateTime)
     configuration: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
     location_offset: Mapped[Optional[str]] = mapped_column(
-        GEOGRAPHY('POINT', 4326, srid=4326)
+        GEOGRAPHY('POINT', srid=4326, spatial_index=False)
     )
     
     # Relationships
@@ -686,7 +687,7 @@ class AudioSensor(Base, TimestampMixin, SoftDeleteMixin):
     next_maintenance: Mapped[Optional[datetime]] = mapped_column(DateTime)
     configuration: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
     location_offset: Mapped[Optional[str]] = mapped_column(
-        GEOGRAPHY('POINT', 4326, srid=4326)
+        GEOGRAPHY('POINT', srid=4326, spatial_index=False)
     )
     
     # Relationships
@@ -904,7 +905,7 @@ class WildlifeImage(Base, TimestampMixin, SoftDeleteMixin):
     height: Mapped[Optional[int]] = mapped_column(Integer)
     capture_date: Mapped[Optional[datetime]] = mapped_column(DateTime)
     gps_coordinates: Mapped[Optional[str]] = mapped_column(
-        GEOGRAPHY('POINT', 4326, srid=4326)
+        GEOGRAPHY('POINT', srid=4326, spatial_index=False)
     )
     camera_settings: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
     exif_data: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
@@ -1007,7 +1008,7 @@ class WildlifeAudio(Base, TimestampMixin, SoftDeleteMixin):
     bit_depth: Mapped[Optional[int]] = mapped_column(Integer)
     capture_date: Mapped[Optional[datetime]] = mapped_column(DateTime)
     gps_coordinates: Mapped[Optional[str]] = mapped_column(
-        GEOGRAPHY('POINT', 4326, srid=4326)
+        GEOGRAPHY('POINT', srid=4326, spatial_index=False)
     )
     recording_settings: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSONB)
     upload_status: Mapped[str] = mapped_column(
@@ -1132,7 +1133,7 @@ class Species(Base):
         Index('idx_species_is_endangered', 'is_endangered'),
         Index(
             'idx_species_native_range', 
-            "to_tsvector('english', native_range)", 
+            text("to_tsvector('english', native_range)"), 
             postgresql_using='gin'
         ),
         CheckConstraint(

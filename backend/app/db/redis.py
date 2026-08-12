@@ -32,6 +32,19 @@ def get_redis_pool() -> ConnectionPool:
     return redis_pool
 
 
+def get_redis_client() -> redis.Redis:
+    """
+    Get a Redis client backed by the global connection pool.
+    
+    Returns:
+        redis.Redis: Redis client
+        
+    Raises:
+        RuntimeError: If pool is not initialized
+    """
+    return redis.Redis(connection_pool=get_redis_pool())
+
+
 async def get_redis_session() -> AsyncGenerator[redis.Redis, None]:
     """
     Dependency injection for Redis client.
