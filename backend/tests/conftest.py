@@ -2,19 +2,19 @@
 Pytest configuration and fixtures.
 """
 
-import pytest
 from typing import AsyncGenerator
-from httpx import AsyncClient
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
 
-from app.main import app
-from app.db.session import Base
+import pytest
+from httpx import AsyncClient
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
 from app.core.config import settings
+from app.db.session import Base
+from main import app
 
 # Test database URL
 TEST_DATABASE_URL = settings.postgres_url.replace(
-    "/wildlife_intelligence",
-    "/wildlife_intelligence_test"
+    "/wildlife_intelligence", "/wildlife_intelligence_test"
 )
 
 # Create test engine
